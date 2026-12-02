@@ -187,7 +187,7 @@ Resources:
         AlertingModule: !GetAtt 'Alerting.Outputs.StackName'
         ClientSgModule1: !GetAtt 'ClientSg.Outputs.StackName'
         ManagedPolicyArns: !Ref S3Policy
-        AppImage: !If [HasOverrideMastodonContainerImage, !Ref OverrideMastodonContainerImage, 'public.ecr.aws/h6i3a8b9/mastodon:v4.7.6']
+        AppImage: !If [HasOverrideMastodonContainerImage, !Ref OverrideMastodonContainerImage, 'public.ecr.aws/h6i3a8b9/mastodon:v4.7.7']
         AppCommand: 'bash,-c,bundle exec rails db:migrate && bundle exec rails s -p 3000'
         AppPort: '3000'
         AppEnvironment1Key: 'LOCAL_DOMAIN'
@@ -267,7 +267,7 @@ Resources:
         TargetModule: !GetAtt 'StreamingApiTarget.Outputs.StackName'
         AlertingModule: !GetAtt 'Alerting.Outputs.StackName'
         ClientSgModule1: !GetAtt 'ClientSg.Outputs.StackName'
-        AppImage: !If [HasOverrideMastodonStreamingContainerImage, !Ref OverrideMastodonStreamingContainerImage, 'public.ecr.aws/h6i3a8b9/mastodon-streaming:v4.7.6']
+        AppImage: !If [HasOverrideMastodonStreamingContainerImage, !Ref OverrideMastodonStreamingContainerImage, 'public.ecr.aws/h6i3a8b9/mastodon-streaming:v4.7.7']
         AppCommand: 'bash,-c,node ./streaming/index.js'
         AppPort: '4000'
         # The streaming server only needs Valkey and PostgreSQL (see streaming/*.js); no S3 access, SMTP credentials, or Rails secrets.
@@ -308,7 +308,7 @@ Resources:
         AlertingModule: !GetAtt 'Alerting.Outputs.StackName'
         ClientSgModule1: !GetAtt 'ClientSg.Outputs.StackName'
         ManagedPolicyArns: !Ref S3Policy
-        AppImage: !If [HasOverrideMastodonContainerImage, !Ref OverrideMastodonContainerImage, 'public.ecr.aws/h6i3a8b9/mastodon:v4.7.6']
+        AppImage: !If [HasOverrideMastodonContainerImage, !Ref OverrideMastodonContainerImage, 'public.ecr.aws/h6i3a8b9/mastodon:v4.7.7']
         AppCommand: 'bash,-c,bundle exec sidekiq'
         AppEnvironment1Key: 'LOCAL_DOMAIN'
         AppEnvironment1Value: !Ref DomainName
@@ -387,7 +387,7 @@ Resources:
         AlertingModule: !GetAtt 'Alerting.Outputs.StackName'
         ClientSgModule1: !GetAtt 'ClientSg.Outputs.StackName'
         ManagedPolicyArns: !Ref S3Policy
-        AppImage: !If [HasOverrideMastodonContainerImage, !Ref OverrideMastodonContainerImage, 'public.ecr.aws/h6i3a8b9/mastodon:v4.7.6']
+        AppImage: !If [HasOverrideMastodonContainerImage, !Ref OverrideMastodonContainerImage, 'public.ecr.aws/h6i3a8b9/mastodon:v4.7.7']
         AppCommand: 'bash,-c,RAILS_ENV=production bin/tootctl media remove && RAILS_ENV=production bin/tootctl preview_cards remove'
         AppEnvironment1Key: 'LOCAL_DOMAIN'
         AppEnvironment1Value: !Ref DomainName
