@@ -599,6 +599,10 @@ Resources:
       Serial: 1
       Status: 'Active'
       UserName: !Ref EmailUser
+  LambdaLogGroup:
+    Type: 'AWS::Logs::LogGroup'
+    Properties:
+      RetentionInDays: 14
   LambdaRole:
     Type: 'AWS::IAM::Role'
     Properties:
@@ -609,34 +613,27 @@ Resources:
           Principal:
             Service: 'lambda.amazonaws.com'
           Action: 'sts:AssumeRole'
-  LambdaPolicy:
-    Type: 'AWS::IAM::Policy'
-    Properties:
-      Roles:
-      - !Ref LambdaRole
-      PolicyName: lambda
-      PolicyDocument:
-        Statement:
-        - Effect: Allow
-          Action:
-          - 'logs:CreateLogStream'
-          - 'logs:PutLogEvents'
-          Resource: !GetAtt 'LambdaLogGroup.Arn'
+      Policies:
+      - PolicyName: lambda
+        PolicyDocument:
+          Statement:
+          - Effect: Allow
+            Action:
+            - 'logs:CreateLogStream'
+            - 'logs:PutLogEvents'
+            Resource: !GetAtt 'LambdaLogGroup.Arn'
   SmtpPasswordConverterLamdaFunction: # needs no monitoring because it is used as a custom resource
     Type: 'AWS::Lambda::Function'
     Properties:
       Code:
         ZipFile: |
-          'use strict';
           const response = require('cfn-response');
           const buffer = require('buffer');
           const crypto = require('crypto');
-
           function sign(key, message) {
             const hmac = crypto.createHmac('sha256', buffer.Buffer.from(key.map((a) => a.charCodeAt(0)))).update(message);
             return hmac.digest('binary').toString().split('');
-          };
-
+          }
           function calculateSesSmtpPassword(secretAccessKey, region) {
             const date = '11111111';
             const service = 'ses';
@@ -651,36 +648,34 @@ Resources:
             const signatureAndVersion = version.slice();
             signature.forEach((a) => signatureAndVersion.push(a.charCodeAt(0)));
             return buffer.Buffer.from(signatureAndVersion).toString('base64');
-          };
-
-          exports.handler = (event, context, cb) => {
+          }
+          exports.handler = async function (event, context) {
             const key = event.ResourceProperties.SecretAccessKey;
             const region = event.ResourceProperties.Region;
-            if (event.RequestType === 'Delete') {
-              response.send(event, context, response.SUCCESS, {});
-            } else if (event.RequestType === 'Create') {
-              response.send(event, context, response.SUCCESS, {SmtpPassword: calculateSesSmtpPassword(key, region)});
-            } else if (event.RequestType === 'Update') {
-              response.send(event, context, response.SUCCESS, {SmtpPassword: calculateSesSmtpPassword(key, region)});
-            } else {
-              response.send(event, context, response.FAILED, {});
+            try {
+              if (event.RequestType === 'Delete') {
+                await response.send(event, context, response.SUCCESS, {}, event.LogicalResourceId);
+              } else if (event.RequestType === 'Create') {
+                await response.send(event, context, response.SUCCESS, {SmtpPassword: calculateSesSmtpPassword(key, region)}, event.LogicalResourceId);
+              } else if (event.RequestType === 'Update') {
+                await response.send(event, context, response.SUCCESS, {SmtpPassword: calculateSesSmtpPassword(key, region)}, event.LogicalResourceId);
+              } else {
+                throw new Error(`unsupported RequestType: ${event.RequestType}`);
+              }
+            } catch (err) {
+              console.log(err);
+              await response.send(event, context, response.FAILED, {}, event.LogicalResourceId);
             }
           };
       Handler: 'index.handler'
+      LoggingConfig:
+        LogGroup: !Ref LambdaLogGroup
       MemorySize: 128
       Role: !GetAtt 'LambdaRole.Arn'
-      Runtime: 'nodejs22.x'
+      Runtime: 'nodejs26.x'
       Timeout: 60
-  LambdaLogGroup:
-    Type: 'AWS::Logs::LogGroup'
-    Properties:
-      LogGroupName: !Sub '/aws/lambda/${SmtpPasswordConverterLamdaFunction}'
-      RetentionInDays: 14
   SmtpPasswordConverter:
     Type: 'Custom::SmtpPasswordConverter'
-    DependsOn:
-    - LambdaLogGroup
-    - LambdaPolicy
     Version: '1.0'
     Properties:
       SecretAccessKey: !GetAtt 'EmailUserAccessKey.SecretAccessKey'
