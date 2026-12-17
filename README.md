@@ -60,6 +60,8 @@ ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT=otljXH8L0xL1sPwyfOTHGCk5r6uohkCM
 ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY=JnC6I2X2iTVfiu2KNRThvc3fSJnJhCOH
 ```
 
+Store the generated values in a safe place and do not change the `ACTIVE_RECORD_ENCRYPTION_*` values after the initial deployment. Mastodon uses them to encrypt data in the database, including the private keys for federation and the secrets for two-factor authentication. After changing them, Mastodon can no longer decrypt existing data, which breaks federation and two-factor logins.
+
 ### Configure the domain name
 
 By creating the CloudFormation stack, you also created a Route 53 hosted zone for the `DomainName` you specified as a parameter.
@@ -150,7 +152,7 @@ IaC based on [cfn-modules](https://github.com/cfn-modules/docs).
 ```
 $ npm install
 $ aws cloudformation package --template-file mastodon.yaml --s3-bucket <S3_BUCKET> --output-template-file packaged.yml
-$ aws cloudformation deploy --template-file packaged.yml --stack-name mastodon-on-aws --capabilities CAPABILITY_IAM --parameter-overrides "DomainName=<DOMAIN_NAME>" "SecretKeyBase=<SECRET_KEY_BASE>" "OtpSecret=<OTP_SECRET>" "VapidPrivateKey=<VAPID_PRIVATE_KEY>" "VapidPublicKey=<VAPID_PUBLIC_KEY>"
+$ aws cloudformation deploy --template-file packaged.yml --stack-name mastodon-on-aws --capabilities CAPABILITY_IAM --parameter-overrides "DomainName=<DOMAIN_NAME>" "SecretKeyBase=<SECRET_KEY_BASE>" "OtpSecret=<OTP_SECRET>" "VapidPrivateKey=<VAPID_PRIVATE_KEY>" "VapidPublicKey=<VAPID_PUBLIC_KEY>" "ActiveRecordEncryptionDeterministicKey=<ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY>" "ActiveRecordEncryptionKeyDerivationSalt=<ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT>" "ActiveRecordEncryptionPrimaryKey=<ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY>"
 ```
 
 Push Mastodon container image to ECR Public.
