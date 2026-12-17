@@ -188,8 +188,7 @@ Resources:
         ClientSgModule1: !GetAtt 'ClientSg.Outputs.StackName'
         ManagedPolicyArns: !Ref S3Policy
         AppImage: !If [HasOverrideMastodonContainerImage, !Ref OverrideMastodonContainerImage, 'public.ecr.aws/h6i3a8b9/mastodon:v5.0.2']
-        # Temporary for the upgrade to Mastodon 5: the post-deployment migrations drop a column that 4.7 still uses. Remove SKIP_POST_DEPLOYMENT_MIGRATIONS after all services run 5.0, otherwise these migrations never run.
-        AppCommand: 'bash,-c,SKIP_POST_DEPLOYMENT_MIGRATIONS=true bundle exec rails db:migrate && bundle exec rails s -p 3000'
+        AppCommand: 'bash,-c,bundle exec rails db:migrate && bundle exec rails s -p 3000'
         AppPort: '3000'
         AppEnvironment1Key: 'LOCAL_DOMAIN'
         AppEnvironment1Value: !Ref DomainName
