@@ -126,11 +126,35 @@ Please note that the cost estimation is not complete and costs differ per region
 
 Here is how you update your infrastructure.
 
+Check the version notes below first. Some updates require additional steps or must not skip a version.
+
 1. Open CloudFormation via the AWS Management Console.
 1. Select the CloudFormation stack which is named `mastodon-on-aws` in case you created the stack with our defaults.
 1. Press the `Edit` button.
 1. Choose the option `Replace current template` with `https://s3.eu-central-1.amazonaws.com/mastodon-on-aws-cloudformation/latest/quickstart.yml`.
 1. Go through the rest of the wizard and keep the defaults.
+
+### v1.0.0
+
+Version 1.0.0 upgrades to Mastodon 5. **Do not update from v0.37.0 or older directly to v1.0.0 or `latest`.** Mastodon 5 removes data that Mastodon 4.7 still needs, and expects that Mastodon 4.7 has already migrated the signing keys of all accounts.
+
+Update one version at a time, and skip the versions you have already installed. Use the version-specific template URL instead of `latest`.
+
+| Step | Version | Mastodon | Template URL |
+| ---- | ------- | -------- | ------------ |
+| 1 | v0.37.0 | 4.7.4 | `https://s3.eu-central-1.amazonaws.com/mastodon-on-aws-cloudformation/v0.37.0/quickstart.yml` |
+| 2 | v0.38.0 | 5.0.2 | `https://s3.eu-central-1.amazonaws.com/mastodon-on-aws-cloudformation/v0.38.0/quickstart.yml` |
+| 3 | v1.0.0 | 5.0.2 | `https://s3.eu-central-1.amazonaws.com/mastodon-on-aws-cloudformation/v1.0.0/quickstart.yml` |
+
+1. Create a manual snapshot of the RDS database before each step.
+1. Wait until the CloudFormation stack reaches the status `UPDATE_COMPLETE` and check that your Mastodon instance works before you continue with the next step.
+1. Do not stop at v0.38.0. It skips some database migrations, which v1.0.0 runs.
+
+Going back from v0.38.0 to Mastodon 4.7 is possible. After updating to v1.0.0, going back requires restoring the database from a snapshot.
+
+In case you are using `OverrideMastodonContainerImage` and `OverrideMastodonStreamingContainerImage`, provide images with the Mastodon version listed for each step.
+
+Mastodon 5 changes how relays work. In case you are using relays, check them in the administration settings after the update.
 
 ### v0.24.0
 
