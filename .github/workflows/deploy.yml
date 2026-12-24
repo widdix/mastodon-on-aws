@@ -2,8 +2,7 @@
 name: deploy
 on:
   push:
-    branches:
-    - main
+    tags: ['v*']
 permissions:
   id-token: write
   contents: read
@@ -13,11 +12,14 @@ defaults:
 concurrency:
   group: deploy
   cancel-in-progress: false
+  queue: max # keep all pending runs, not only the last one
 jobs:
   deploy:
     runs-on: ['hyperenv', 'medium-eu-central-1']
     steps:
     - uses: actions/checkout@v7
+      with:
+        fetch-depth: 0 # all tags, to find the newest version
     - uses: actions/setup-node@v7
       with:
         node-version: 26
@@ -29,6 +31,11 @@ jobs:
         aws-region: eu-central-1
     - name: 'Deploy CloudFormation'
       run: |
+        newest=$(git tag --list 'v*' --sort=-version:refname | head -n 1)
+        if [[ "${GITHUB_REF_NAME}" != "${newest}" ]]; then
+          echo "Not deploying: ${GITHUB_REF_NAME} is older than ${newest}."
+          exit 0
+        fi
         npm ci
         DOMAIN_NAME=$(aws ssm get-parameter --name /mastodon/prod/domain_name --with-decryption --query Parameter.Value --output text)
         SECRET_KEY_BASE=$(aws ssm get-parameter --name /mastodon/prod/secret_key_base --with-decryption --query Parameter.Value --output text)
